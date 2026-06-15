@@ -1,0 +1,28 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>TeamSync</title>
+    <link rel="stylesheet" href="{% static 'tasks/styles.css' %}">
+</head>
+<body>
+    <header class="header">
+        <div class="container header-inner">
+            <h1><a href="{% url 'tasks:task_list' %}">TeamSync</a></h1>
+            <nav>
+                <a href="{% url 'tasks:task_list' %}">Tasks</a>
+                <a href="{% url 'tasks:task_create' %}" class="btn-primary">New Task</a>
+            </nav>
+        </div>
+    </header>
+    <main class="container">
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="container">
+            <p>Simple team task manager built with Django.</p>
+        </div>
+    </footer>
+</body>
+</html>

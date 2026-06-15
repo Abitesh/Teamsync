@@ -1,0 +1,119 @@
+{% extends "tasks/base.html" %}
+
+{% block content %}
+<section class="card">
+    <h2>Team Tasks</h2>
+
+    <form method="get" class="filter-form">
+        <select name="status">
+            <option value="">All statuses</option>
+            <option value="todo" {% if status_filter == "todo" %}selected{% endif %}>To Do</option>
+            <option value="in_progress" {% if status_filter == "in_progress" %}selected{% endif %}>In Progress</option>
+            <option value="done" {% if status_filter == "done" %}selected{% endif %}>Done</option>
+        </select>
+
+        <select name="completed">
+            <option value="">All tasks</option>
+            <option value="pending" {% if completed_filter == "pending" %}selected{% endif %}>Pending</option>
+            <option value="done" {% if completed_filter == "done" %}selected{% endif %}>Completed</option>
+        </select>
+
+        <select name="due">
+            <option value="">All due dates</option>
+            <option value="overdue" {% if due_filter == "overdue" %}selected{% endif %}>Overdue</option>
+            <option value="this_month" {% if due_filter == "this_month" %}selected{% endif %}>This month</option>
+            <option value="next_month" {% if due_filter == "next_month" %}selected{% endif %}>Next month</option>
+            <option value="past_month" {% if due_filter == "past_month" %}selected{% endif %}>Past month</option>
+            <option value="this_year" {% if due_filter == "this_year" %}selected{% endif %}>This year</option>
+            <option value="next_year" {% if due_filter == "next_year" %}selected{% endif %}>Next year</option>
+            <option value="past_year" {% if due_filter == "past_year" %}selected{% endif %}>Past year</option>
+        </select>
+
+        <select name="sort">
+            <option value="">Sort: default</option>
+            <option value="title" {% if sort_by == "title" %}selected{% endif %}>Title</option>
+            <option value="priority" {% if sort_by == "priority" %}selected{% endif %}>Priority</option>
+            <option value="due" {% if sort_by == "due" %}selected{% endif %}>Due date</option>
+        </select>
+
+        <input type="text" name="q" placeholder="Search tasks" value="{{ search_query|default:'' }}">
+        <button type="submit" class="btn">Apply</button>
+    </form>
+
+    {% if tasks %}
+        <table class="tasks-table open-table">
+            <thead>
+                <tr>
+                    <th class="col-small">
+                        <input type="checkbox" disabled>
+                    </th>
+                    <th>
+                        <span class="col-icon">Aa</span> Task
+                    </th>
+                    <th>
+                        <span class="col-icon">&Sigma;</span> Days left
+                    </th>
+                    <th>
+                        <span class="col-icon">📅</span> Due
+                    </th>
+                    <th>
+                        <span class="col-icon">!</span> Priority
+                    </th>
+                    <th>
+                        <span class="col-icon">☰</span> Tags
+                    </th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for task in tasks %}
+                <tr class="row-task {% if task.completed %}row-completed{% endif %}">
+                    <td class="col-small">
+                        <form method="post" action="{% url 'tasks:task_toggle_complete' task.pk %}">
+                            {% csrf_token %}
+                            <input type="checkbox" onchange="this.form.submit()" {% if task.completed %}checked{% endif %}>
+                        </form>
+                    </td>
+                    <td>
+                        <a href="{% url 'tasks:task_detail' task.pk %}" class="task-link">
+                            {{ task.title }}
+                        </a>
+                    </td>
+                    <td>
+                        {% if task.due_date %}
+                            {% if task.days_left < 0 %}
+                                <span class="badge badge-overdue">overdue 😟</span>
+                            {% elif task.days_left == 0 %}
+                                <span class="badge badge-today">due today</span>
+                            {% else %}
+                                <span class="badge badge-days">{{ task.days_left }} days</span>
+                            {% endif %}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if task.due_date %}
+                            {{ task.due_date }}
+                        {% else %}
+                            —
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="badge priority-{{ task.priority }}">{{ task.get_priority_display }}</span>
+                    </td>
+                    <td>
+                        {% if task.tags %}
+                            <span class="tag-pill">{{ task.tags }}</span>
+                        {% else %}
+                            <span class="tag-pill tag-empty">no tags</span>
+                        {% endif %}
+                    </td>
+                </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    {% else %}
+        <p>No tasks yet. <a href="{% url 'tasks:task_create' %}">Create your first task.</a></p>
+    {% endif %}
+</section>
+{% endblock %}
